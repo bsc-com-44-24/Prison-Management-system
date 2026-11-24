@@ -89,6 +89,9 @@ class _RecordsOfficerDashboardScreenState
       'Register Inmate' || 'Manage Inmates' => '/inmates',
       'Track Inmates' => '/tracking',
       'Register Visitor' => '/visitors',
+      'Duty Roster' => '/staff',
+      'Release Process' => '/releases',
+      'Request Transfer' => '/transfer-request',
       _ => null,
     };
     if (route != null) {
@@ -392,6 +395,30 @@ class _RecordsOfficerDashboardScreenState
             widget.onRegisterVisitor,
             'Register Visitor',
           ),
+        ),
+        const SizedBox(height: 12),
+        _buildActionCard(
+          title: 'Duty Roster',
+          description: 'View shifts and assign duty to staff',
+          icon: Icons.calendar_month_outlined,
+          iconColor: deepGreen,
+          onTap: () => _openAction(null, 'Duty Roster'),
+        ),
+        const SizedBox(height: 12),
+        _buildActionCard(
+          title: 'Release Process',
+          description: 'Process inmates reaching their release date',
+          icon: Icons.assignment_outlined,
+          iconColor: maroon,
+          onTap: () => _openAction(null, 'Release Process'),
+        ),
+        const SizedBox(height: 12),
+        _buildActionCard(
+          title: 'Request Transfer',
+          description: 'Submit an inmate transfer request for approval',
+          icon: Icons.swap_horiz,
+          iconColor: deepGreen,
+          onTap: () => _openAction(null, 'Request Transfer'),
         ),
       ],
     );

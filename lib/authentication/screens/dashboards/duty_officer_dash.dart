@@ -1,27 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
-class PrisonOfficerDashboardScreen extends StatefulWidget {
+class DutyOfficerDashboardScreen extends StatefulWidget {
   final Map<String, Object?> user;
 
   final VoidCallback? onDutyRoster;
   final VoidCallback? onReleaseProcess;
-  final VoidCallback? onViewInmates;
 
-  const PrisonOfficerDashboardScreen({
+  const DutyOfficerDashboardScreen({
     super.key,
     required this.user,
     this.onDutyRoster,
     this.onReleaseProcess,
-    this.onViewInmates,
   });
 
   @override
-  State<PrisonOfficerDashboardScreen> createState() =>
-      _PrisonOfficerDashboardScreenState();
+  State<DutyOfficerDashboardScreen> createState() =>
+      _DutyOfficerDashboardScreenState();
 }
 
-class _PrisonOfficerDashboardScreenState
-    extends State<PrisonOfficerDashboardScreen> {
+class _DutyOfficerDashboardScreenState
+    extends State<DutyOfficerDashboardScreen> {
   // Theme colours
   final Color deepGreen = const Color(0xFF344B3B);
   final Color maroon = const Color(0xFF7A2032);
@@ -34,7 +32,7 @@ class _PrisonOfficerDashboardScreenState
             widget.user['name'] ??
             widget.user['username'] ??
             widget.user['email'] ??
-            'Prison Officer')
+            'Duty Officer')
         .toString();
   }
 
@@ -42,7 +40,7 @@ class _PrisonOfficerDashboardScreenState
     return (widget.user['role'] ??
             widget.user['user_role'] ??
             widget.user['userRole'] ??
-            'Prison Officer')
+            'Duty Officer')
         .toString();
   }
 
@@ -270,12 +268,6 @@ class _PrisonOfficerDashboardScreenState
           description: 'Process inmates reaching their release date',
           icon: Icons.assignment_outlined,
           onTap: widget.onReleaseProcess,
-        ),
-        _buildQuickAction(
-          title: 'View Inmates',
-          description: 'View and manage inmates',
-          icon: Icons.groups_outlined,
-          onTap: widget.onViewInmates,
         ),
       ],
     );

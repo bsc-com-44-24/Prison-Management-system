@@ -20,6 +20,7 @@ import 'rehabilitation/screens/rehabilitation_screen.dart';
 import 'release_management/screens/api_release_screen.dart';
 import 'staff_roster/screens/duty_roster_screen.dart';
 import 'splash/screens/splash_screen.dart';
+import 'transfer/screens/transfer_request_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -77,6 +78,11 @@ Route<dynamic>? _generateAuthenticatedRoute(RouteSettings settings) {
         builder: (_) => const LoginScreen(),
       );
     }
+    if (role == 'prison officer') {
+      return MaterialPageRoute<void>(
+        builder: (_) => const _RetiredRoleScreen(),
+      );
+    }
     return MaterialPageRoute<void>(
       builder: (_) => RoleDashboardFactory.build(
         Map<String, Object?>.from(user),
@@ -90,21 +96,33 @@ Route<dynamic>? _generateAuthenticatedRoute(RouteSettings settings) {
         'commissioner',
         'prison commissioner'
       },
+    '/transfer-request' => {'records officer', 'record officer'},
     '/profile' => {
         'commissioner',
         'prison commissioner',
         'records officer',
         'record officer',
         'duty officer',
-        'prison officer',
         'program facilitator',
       },
     '/inmates' => {'records officer', 'record officer', 'commissioner', 'prison commissioner'},
     '/visitors' => {'records officer', 'record officer', 'commissioner', 'prison commissioner'},
     '/tracking' => {'records officer', 'record officer', 'commissioner', 'prison commissioner'},
     '/rehabilitation' => {'program facilitator', 'commissioner', 'prison commissioner'},
-    '/releases' => {'duty officer', 'prison officer', 'commissioner', 'prison commissioner'},
-    '/staff' => {'duty officer', 'prison officer', 'commissioner', 'prison commissioner'},
+    '/releases' => {
+      'records officer',
+      'record officer',
+      'duty officer',
+      'commissioner',
+      'prison commissioner',
+    },
+    '/staff' => {
+      'records officer',
+      'record officer',
+      'duty officer',
+      'commissioner',
+      'prison commissioner',
+    },
     _ => null,
   };
 

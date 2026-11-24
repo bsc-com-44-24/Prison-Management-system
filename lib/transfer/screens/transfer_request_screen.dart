@@ -1,31 +1,32 @@
-import 'package:flutter/material.dart';
-import '../widgets/custom_bottom_nav.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api/api_client.dart';
+import '../../services/commissioner_service.dart';
+import '../../services/transfer_service.dart';
 import '../models/transfer_model.dart';
+import '../widgets/custom_bottom_nav.dart';
 
 class TransferRequestScreen extends StatefulWidget {
-  const TransferRequestScreen({Key? key}) : super(key: key);
+  const TransferRequestScreen({super.key});
 
   @override
-  _TransferRequestScreenState createState() => _TransferRequestScreenState();
+  State<TransferRequestScreen> createState() => _TransferRequestScreenState();
 }
 
 class _TransferRequestScreenState extends State<TransferRequestScreen> {
-  int _currentIndex = 2; // Highlights 'Transfer' tab
+  int _currentIndex = 2;
 
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _inmateNameController = TextEditingController();
-  final TextEditingController _inmateIdController = TextEditingController();
-  final TextEditingController _reasonController = TextEditingController();
+  final _inmateIdController = TextEditingController();
+  final _reasonController = TextEditingController();
+  final _transferApi = TransferApiService();
 
+  List<Map<String, String>> _registeredPrisons = [];
   String? _selectedSourcePrisonId;
-  String? _selectedSourcePrisonName;
   String? _selectedDestinationPrisonId;
-  String? _selectedDestinationPrisonName;
-  String? _selectedGender;
-  final String _status = "PENDING";
-
-  // Clean list for registered prisons ready for backend integration (no mock data)
-  var _registeredPrisons = [];
+  String? _prisonLoadError;
+  bool _isLoadingPrisons = true;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -33,11 +34,76 @@ class _TransferRequestScreenState extends State<TransferRequestScreen> {
     _fetchRegisteredPrisons();
   }
 
+  @override
+  void dispose() {
+    _inmateIdController.dispose();
+    _reasonController.dispose();
+    super.dispose();
+  }
+
   Future<void> _fetchRegisteredPrisons() async {
-    // TODO: Connect to backend API to fetch registered prisons dynamically
     setState(() {
-      _registeredPrisons = []; 
+      _isLoadingPrisons = true;
+      _prisonLoadError = null;
     });
+
+    try {
+      final prisons = await CommissionerApiService().getPrisons();
+      if (!mounted) return;
+
+      setState(() {
+        _registeredPrisons = prisons
+            .map((prison) => {'id': prison.id, 'name': prison.name})
+            .toList();
+        _isLoadingPrisons = false;
+      });
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _prisonLoadError = error.message;
+        _isLoadingPrisons = false;
+      });
+    }
+  }
+
+  Future<void> _submitTransferRequest() async {
+    if (_isSubmitting || !_formKey.currentState!.validate()) return;
+
+    setState(() => _isSubmitting = true);
+    try {
+      await _transferApi.createTransfer(
+        TransferRequestPayload(
+          inmateId: _inmateIdController.text.trim(),
+          sourcePrisonId: _selectedSourcePrisonId!,
+          destinationPrisonId: _selectedDestinationPrisonId!,
+          reason: _reasonController.text.trim(),
+        ),
+      );
+
+      if (!mounted) return;
+      _formKey.currentState!.reset();
+      _inmateIdController.clear();
+      _reasonController.clear();
+      setState(() {
+        _selectedSourcePrisonId = null;
+        _selectedDestinationPrisonId = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Transfer request submitted for review.')),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Transfer request failed: ${error.message}')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  String? _requiredSelection(String? value, String message) {
+    if (value == null || value.isEmpty) return message;
+    return null;
   }
 
   @override
@@ -45,118 +111,123 @@ class _TransferRequestScreenState extends State<TransferRequestScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xFF1B2E20),
+        foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
         title: const Text('Transfer Request'),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Fill in the details below to request a transfer',
+                'Fill in the details below to request an inmate transfer.',
                 style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
               const SizedBox(height: 16),
-
-              TextFormField(
-                controller: _inmateNameController,
-                decoration: const InputDecoration(
-                  labelText: 'Inmate Name',
-                  prefixIcon: Icon(Icons.person),
-                ),
-                validator: (val) => val == null || val.isEmpty ? 'Please enter inmate name' : null,
-              ),
-              const SizedBox(height: 12),
               TextFormField(
                 controller: _inmateIdController,
                 decoration: const InputDecoration(
                   labelText: 'Inmate ID',
                   prefixIcon: Icon(Icons.badge),
                 ),
-                validator: (val) => val == null || val.isEmpty ? 'Please enter inmate ID' : null,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Please enter inmate ID'
+                    : null,
               ),
               const SizedBox(height: 12),
+              if (_prisonLoadError != null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Could not load prisons: $_prisonLoadError',
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _fetchRegisteredPrisons,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               DropdownButtonFormField<String>(
+                initialValue: _selectedSourcePrisonId,
                 decoration: const InputDecoration(
                   labelText: 'Current Prison (Source)',
                   prefixIcon: Icon(Icons.apartment),
                 ),
-                items: _registeredPrisons.map((prison) {
-                  return DropdownMenuItem<String>(
-                    value: prison['id']?.toString(),
-                    child: Text(prison['name']?.toString() ?? ''),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  setState(() {
-                    _selectedSourcePrisonId = val;
-                    final match = _registeredPrisons.firstWhere(
-                      (p) => p['id'].toString() == val,
-                      orElse: () => {},
-                    );
-                    _selectedSourcePrisonName = match['name']?.toString();
-                  });
-                },
-                validator: (val) => val == null ? 'Please select source prison' : null,
+                items: _registeredPrisons
+                    .map(
+                      (prison) => DropdownMenuItem<String>(
+                        value: prison['id'],
+                        child: Text(prison['name'] ?? ''),
+                      ),
+                    )
+                    .toList(),
+                onChanged: _isLoadingPrisons
+                    ? null
+                    : (value) {
+                        setState(() {
+                          _selectedSourcePrisonId = value;
+                          if (_selectedDestinationPrisonId == value) {
+                            _selectedDestinationPrisonId = null;
+                          }
+                        });
+                      },
+                validator: (value) =>
+                    _requiredSelection(value, 'Please select source prison'),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                initialValue: _selectedDestinationPrisonId,
                 decoration: const InputDecoration(
                   labelText: 'Requested Prison (Destination)',
                   prefixIcon: Icon(Icons.apartment),
                 ),
-                items: _registeredPrisons.map((prison) {
-                  return DropdownMenuItem<String>(
-                    value: prison['id']?.toString(),
-                    child: Text(prison['name']?.toString() ?? ''),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  setState(() {
-                    _selectedDestinationPrisonId = val;
-                    final match = _registeredPrisons.firstWhere(
-                      (p) => p['id'].toString() == val,
-                      orElse: () => {},
-                    );
-                    _selectedDestinationPrisonName = match['name']?.toString();
-                  });
-                },
-                validator: (val) => val == null ? 'Please select destination prison' : null,
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                decoration: const InputDecoration(
-                  labelText: 'Gender',
-                  prefixIcon: Icon(Icons.wc),
+                items: _registeredPrisons
+                    .where((prison) => prison['id'] != _selectedSourcePrisonId)
+                    .map(
+                      (prison) => DropdownMenuItem<String>(
+                        value: prison['id'],
+                        child: Text(prison['name'] ?? ''),
+                      ),
+                    )
+                    .toList(),
+                onChanged: _isLoadingPrisons
+                    ? null
+                    : (value) =>
+                          setState(() => _selectedDestinationPrisonId = value),
+                validator: (value) => _requiredSelection(
+                  value,
+                  'Please select a different destination prison',
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'Male', child: Text('Male')),
-                  DropdownMenuItem(value: 'Female', child: Text('Female')),
-                ],
-                onChanged: (val) => setState(() => _selectedGender = val),
-                validator: (val) => val == null ? 'Please select gender' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _reasonController,
-                maxLines: 2,
+                maxLines: 3,
                 decoration: const InputDecoration(
                   labelText: 'Reason for Transfer',
                   prefixIcon: Icon(Icons.description),
                 ),
-                validator: (val) => val == null || val.isEmpty ? 'Please enter transfer reason' : null,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Please enter transfer reason'
+                    : null,
               ),
               const SizedBox(height: 16),
-              Row(
+              const Row(
                 children: [
-                  const Text('Status: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Status: ',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   Chip(
-                    label: Text(_status),
-                    backgroundColor: Colors.lightGreen.shade100,
+                    label: Text('PENDING'),
+                    backgroundColor: Color(0xFFE6F4EA),
                   ),
                 ],
               ),
@@ -166,15 +237,29 @@ class _TransferRequestScreenState extends State<TransferRequestScreen> {
                   width: 220,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7A1F2D), // Consistent burgundy/maroon theme
+                      backgroundColor: const Color(0xFF7A1F2D),
+                      foregroundColor: Colors.white,
                       minimumSize: const Size(0, 48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    onPressed: _submitTransferRequest,
-                    icon: const Icon(Icons.send, color: Colors.white, size: 18),
-                    label: const Text('Submit Request', style: TextStyle(color: Colors.white)),
+                    onPressed: _isLoadingPrisons || _isSubmitting
+                        ? null
+                        : _submitTransferRequest,
+                    icon: _isSubmitting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.send, size: 18),
+                    label: Text(
+                      _isSubmitting ? 'Submitting...' : 'Submit Request',
+                    ),
                   ),
                 ),
               ),
@@ -184,28 +269,8 @@ class _TransferRequestScreenState extends State<TransferRequestScreen> {
       ),
       bottomNavigationBar: CustomBottomNavBar(
         currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() => _currentIndex = index);
-        },
+        onTap: (index) => setState(() => _currentIndex = index),
       ),
     );
-  }
-
-  void _submitTransferRequest() {
-    if (_formKey.currentState!.validate()) {
-      final payload = TransferRequestPayload(
-        inmateId: _inmateIdController.text,
-        inmateName: _inmateNameController.text,
-        sourcePrisonId: _selectedSourcePrisonId ?? '',
-        sourcePrisonName: _selectedSourcePrisonName ?? '',
-        destinationPrisonId: _selectedDestinationPrisonId ?? '',
-        destinationPrisonName: _selectedDestinationPrisonName ?? '',
-        reason: _reasonController.text,
-        status: _status,
-      );
-
-      // Submit payload to POST /api/v1/transfers
-      print(payload.toJson());
-    }
   }
 }

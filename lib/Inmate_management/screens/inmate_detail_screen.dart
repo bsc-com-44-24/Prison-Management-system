@@ -164,7 +164,6 @@ class _InmateDetailScreenState extends State<InmateDetailScreen> {
         normalizedRole == 'system admin' ||
         normalizedRole == 'system administrator';
     final bool isPrisonOfficer =
-        normalizedRole == 'prison officer' ||
         normalizedRole == 'duty officer' ||
         normalizedRole == 'admin' ||
         normalizedRole == 'super admin' ||

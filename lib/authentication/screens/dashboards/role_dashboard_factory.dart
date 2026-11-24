@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'commissioner_dash_screen.dart';
-import 'prison_officer_dash.dart';
+import 'duty_officer_dash.dart';
 import 'program_facilitator_dash.dart';
 import 'records_officer_dash.dart';
 import 'system_admin_dashboard.dart';
@@ -25,9 +25,8 @@ class RoleDashboardFactory {
       case 'commissioner':
       case 'prison commissioner':
         return CommissionerDashboardScreen(user: user);
-      case 'prison officer':
       case 'duty officer':
-        return PrisonOfficerDashboardScreen(user: user);
+        return DutyOfficerDashboardScreen(user: user);
       case 'record officer':
       case 'records officer':
         return RecordsOfficerDashboardScreen(user: user);

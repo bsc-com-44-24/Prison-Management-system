@@ -29,39 +29,12 @@ class CommissionerApiService {
     return records.map(PrisonInfo.fromJson).toList();
   }
 
-  Future<List<Map<String, dynamic>>> getTransfers({
-    String? status,
-  }) {
-    return ApiClient.instance.getAllPages(
-      '/transfers',
-      filters: {
-        if (status != null) 'status': status,
-      },
-    );
-  }
-
-  Future<void> approveTransfer(String id, {String note = ''}) async {
-    await ApiClient.instance.post(
-      '/transfers/$id/approve',
-      body: {'note': note},
-    );
-  }
-
-  Future<void> rejectTransfer(String id, {String note = ''}) async {
-    await ApiClient.instance.post(
-      '/transfers/$id/reject',
-      body: {'note': note},
-    );
-  }
-
   Future<List<Map<String, dynamic>>> getNotifications({
     bool unreadOnly = false,
   }) {
     return ApiClient.instance.getAllPages(
       '/notifications',
-      filters: {
-        if (unreadOnly) 'unreadOnly': 'true',
-      },
+      filters: {if (unreadOnly) 'unreadOnly': 'true'},
     );
   }
 
@@ -74,13 +47,15 @@ class CommissionerApiService {
   }
 
   Future<int> getUnreadNotificationCount() async {
-    final response =
-        await ApiClient.instance.get('/notifications/unread-count');
+    final response = await ApiClient.instance.get(
+      '/notifications/unread-count',
+    );
 
     if (response is num) return response.toInt();
 
     if (response is Map) {
-      final count = response['count'] ??
+      final count =
+          response['count'] ??
           response['unreadCount'] ??
           response['unread_count'];
       if (count is num) return count.toInt();

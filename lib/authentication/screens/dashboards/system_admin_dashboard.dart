@@ -534,7 +534,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: 13,
             mainAxisSpacing: 13,
-            childAspectRatio: 1.12,
+            childAspectRatio: 0.95,
             children: [
               _buildQuickAction(
                 icon: Icons.manage_accounts_outlined,

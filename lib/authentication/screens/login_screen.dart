@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'register_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_client.dart';
@@ -51,17 +49,30 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
+      if (RoleDashboardFactory.normalizeRole(authenticatedUser['role']) ==
+          'prison officer') {
+        AuthService.currentUser = null;
+        await ApiClient.instance.clearSession();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The Prison Officer role has been retired. Contact a '
+              'System Administrator to reassign this account to Records Officer.',
+            ),
+          ),
+        );
+        return;
+      }
+
       _openDashboard(authenticatedUser);
     } catch (e) {
       AuthService.currentUser = null;
       await ApiClient.instance.clearSession();
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Login failed: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Login failed: $e')));
     } finally {
       if (mounted) {
         setState(() {
@@ -74,9 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void _openDashboard(Map<String, dynamic> authenticatedUser) {
     final user = Map<String, Object?>.from(authenticatedUser);
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        builder: (_) => RoleDashboardFactory.build(user),
-      ),
+      MaterialPageRoute<void>(builder: (_) => RoleDashboardFactory.build(user)),
       (route) => false,
     );
   }
@@ -192,15 +201,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             fontSize: 14,
                           ),
                           enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Colors.grey.shade300,
-                            ),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
                           ),
                           focusedBorder: const UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: deepGreen,
-                              width: 2,
-                            ),
+                            borderSide: BorderSide(color: deepGreen, width: 2),
                           ),
                         ),
                         validator: (value) {
@@ -232,15 +236,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             fontSize: 14,
                           ),
                           enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: Colors.grey.shade300,
-                            ),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
                           ),
                           focusedBorder: const UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: deepGreen,
-                              width: 2,
-                            ),
+                            borderSide: BorderSide(color: deepGreen, width: 2),
                           ),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -280,10 +279,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: maroonButton,
                                   foregroundColor: Colors.white,
-                                  disabledBackgroundColor:
-                                      maroonButton.withValues(
-                                    alpha: 0.6,
-                                  ),
+                                  disabledBackgroundColor: maroonButton
+                                      .withValues(alpha: 0.6),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),
@@ -309,67 +306,13 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      SizedBox(height: size.height * 0.04),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 52,
-                        child: ElevatedButton(
-                          onPressed: _handleSignIn,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: maroonButton,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: const Text(
-                            'sign in',
-                            style: TextStyle(
-                              fontFamily: fontFamily,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Center(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text(
-                              "Don't have an account? ",
-                              style: TextStyle(
-                                fontFamily: fontFamily,
-                                fontSize: 13,
-                                color: Colors.black54,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                                );
-                              },
-                              child: const Text(
-                                'Create account',
-                                style: TextStyle(
-                                  fontFamily: fontFamily,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: deepGreen,
-                          const SizedBox(width: 12),
                           Expanded(
                             child: SizedBox(
                               height: 52,
                               child: OutlinedButton(
-                                onPressed:
-                                    _isLoading ? null : _handleResetPassword,
+                                onPressed: _isLoading
+                                    ? null
+                                    : _handleResetPassword,
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: deepGreen,
                                   side: const BorderSide(
@@ -394,7 +337,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 30),
                     ],
                   ),
@@ -429,8 +371,5 @@ class HeaderClipper extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(
-    covariant CustomClipper<Path> oldClipper,
-  ) =>
-      false;
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }

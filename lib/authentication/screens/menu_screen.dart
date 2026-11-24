@@ -59,10 +59,8 @@ class _PrisonMenuDrawerState extends State<PrisonMenuDrawer> {
           'route': '/commissioner-notifications',
         },
       ]);
-    } else if (normalizedRole == 'duty officer' ||
-        normalizedRole == 'prison officer') {
+    } else if (normalizedRole == 'duty officer') {
       items.addAll([
-        {'title': 'Inmates', 'icon': Icons.people, 'route': '/inmates'},
         {
           'title': 'Staff Duty Roster',
           'icon': Icons.calendar_today,
@@ -83,6 +81,21 @@ class _PrisonMenuDrawerState extends State<PrisonMenuDrawer> {
           'title': 'Tracking',
           'icon': Icons.location_on_outlined,
           'route': '/tracking',
+        },
+        {
+          'title': 'Staff Duty Roster',
+          'icon': Icons.calendar_today,
+          'route': '/staff',
+        },
+        {
+          'title': 'Release Management',
+          'icon': Icons.assignment_turned_in,
+          'route': '/releases',
+        },
+        {
+          'title': 'Transfer Requests',
+          'icon': Icons.swap_horiz,
+          'route': '/transfer-request',
         },
       ]);
     } else if (normalizedRole == 'program facilitator') {
