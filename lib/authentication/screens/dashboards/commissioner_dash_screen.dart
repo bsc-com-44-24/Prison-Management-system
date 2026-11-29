@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../authentication/screens/login_screen.dart';
 import '../../../authentication/screens/auth_services/auth_service.dart';
 import '../../../services/commissioner_service.dart';
+import '../../../services/transfer_service.dart';
 
 class CommissionerDashboardScreen extends StatefulWidget {
   final Map<String, Object?> user;
@@ -98,7 +99,7 @@ class _CommissionerNotificationsScreenState
               child: ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: notifications.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final notification = notifications[index];
                   final unread =
@@ -144,7 +145,7 @@ class CommissionerTransfersScreen extends StatefulWidget {
 class _CommissionerTransfersScreenState
     extends State<CommissionerTransfersScreen> {
   static const Color deepGreen = Color(0xFF344B3B);
-  final CommissionerApiService apiService = CommissionerApiService();
+  final TransferApiService apiService = TransferApiService();
   List<Map<String, dynamic>> transfers = [];
   bool isLoading = true;
   String? errorMessage;
@@ -184,11 +185,10 @@ class _CommissionerTransfersScreenState
   ) async {
     final id = transfer['id']?.toString();
     if (id == null || id.isEmpty) return;
-    if (approve) {
-      await apiService.approveTransfer(id);
-    } else {
-      await apiService.rejectTransfer(id);
-    }
+    await apiService.changeTransferStatus(
+      id,
+      status: approve ? 'APPROVED' : 'REJECTED',
+    );
     await loadTransfers();
   }
 
@@ -214,7 +214,7 @@ class _CommissionerTransfersScreenState
               child: ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: transfers.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final transfer = transfers[index];
                   final status = transfer['status']?.toString() ?? 'PENDING';

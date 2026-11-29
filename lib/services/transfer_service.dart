@@ -15,7 +15,7 @@ class TransferApiService {
   Future<List<Map<String, dynamic>>> getTransfers({String? status}) {
     return ApiClient.instance.getAllPages(
       '/transfers',
-      filters: {if (status != null) 'status': status},
+      filters: status == null ? const {} : {'status': status},
     );
   }
 

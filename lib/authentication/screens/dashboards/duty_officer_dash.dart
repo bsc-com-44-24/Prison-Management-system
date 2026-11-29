@@ -66,12 +66,7 @@ class _DutyOfficerDashboardScreenState
             children: [
               _buildHeader(),
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  16,
-                  24,
-                  16,
-                  25,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 25),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -86,10 +81,7 @@ class _DutyOfficerDashboardScreenState
                     const SizedBox(height: 5),
                     const Text(
                       'Manage your prison operations',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black54,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                     const SizedBox(height: 18),
                     _buildQuickActions(),
@@ -110,12 +102,7 @@ class _DutyOfficerDashboardScreenState
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
-        16,
-        18,
-        16,
-        22,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 22),
       decoration: BoxDecoration(
         color: deepGreen,
         borderRadius: const BorderRadius.only(
@@ -131,16 +118,11 @@ class _DutyOfficerDashboardScreenState
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text(
-                        'Navigation menu will be connected soon.',
-                      ),
+                      content: Text('Navigation menu will be connected soon.'),
                     ),
                   );
                 },
-                icon: const Icon(
-                  Icons.menu,
-                  color: Colors.white,
-                ),
+                icon: const Icon(Icons.menu, color: Colors.white),
               ),
               const Expanded(
                 child: Text(
@@ -157,23 +139,15 @@ class _DutyOfficerDashboardScreenState
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text(
-                        'Notifications will be connected soon.',
-                      ),
+                      content: Text('Notifications will be connected soon.'),
                     ),
                   );
                 },
-                icon: const Icon(
-                  Icons.notifications_none,
-                  color: Colors.white,
-                ),
+                icon: const Icon(Icons.notifications_none, color: Colors.white),
               ),
               IconButton(
                 onPressed: () => Navigator.pushNamed(context, '/profile'),
-                icon: const Icon(
-                  Icons.person_outline,
-                  color: Colors.white,
-                ),
+                icon: const Icon(Icons.person_outline, color: Colors.white),
               ),
             ],
           ),
@@ -183,11 +157,7 @@ class _DutyOfficerDashboardScreenState
               CircleAvatar(
                 radius: 27,
                 backgroundColor: Colors.white.withValues(alpha: 0.15),
-                child: const Icon(
-                  Icons.person,
-                  size: 32,
-                  color: Colors.white,
-                ),
+                child: const Icon(Icons.person, size: 32, color: Colors.white),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -306,11 +276,7 @@ class _DutyOfficerDashboardScreenState
                 color: deepGreen.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                icon,
-                color: deepGreen,
-                size: 24,
-              ),
+              child: Icon(icon, color: deepGreen, size: 24),
             ),
             const SizedBox(height: 12),
             Text(
@@ -328,10 +294,7 @@ class _DutyOfficerDashboardScreenState
               description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.black54,
-              ),
+              style: const TextStyle(fontSize: 11, color: Colors.black54),
             ),
           ],
         ),
@@ -343,10 +306,7 @@ class _DutyOfficerDashboardScreenState
   // ACTION HANDLING
   // --------------------------------------------------
 
-  void _openAction(
-    VoidCallback? callback,
-    String actionName,
-  ) {
+  void _openAction(VoidCallback? callback, String actionName) {
     if (callback != null) {
       callback();
       return;
@@ -363,99 +323,11 @@ class _DutyOfficerDashboardScreenState
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '$actionName screen will be connected soon.',
-        ),
-      ),
+      SnackBar(content: Text('$actionName screen will be connected soon.')),
     );
   }
 
   // --------------------------------------------------
   // PROFILE
   // --------------------------------------------------
-
-  void _showProfile() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(22),
-        ),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(
-                radius: 35,
-                backgroundColor: deepGreen.withValues(alpha: 0.10),
-                child: Icon(
-                  Icons.person,
-                  size: 40,
-                  color: deepGreen,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                userName,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                userEmail,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                userRole,
-                style: TextStyle(
-                  color: deepGreen,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                prisonName,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.black54,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: deepGreen,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 13,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text('Close'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 }

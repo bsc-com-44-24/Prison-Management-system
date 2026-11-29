@@ -84,19 +84,16 @@ class _ProgramFacilitatorDashboardScreenState
   }
 
   void showActionMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _openRehabilitation({int initialTab = 0}) async {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => RehabilitationScreen(
-          user: widget.user,
-          initialTab: initialTab,
-        ),
+        builder: (_) =>
+            RehabilitationScreen(user: widget.user, initialTab: initialTab),
       ),
     );
     if (mounted) await loadDashboard();
@@ -143,10 +140,7 @@ class _ProgramFacilitatorDashboardScreenState
           const SizedBox(height: 5),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.grey.shade700,
-            ),
+            style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
           ),
         ],
       ),
@@ -187,11 +181,7 @@ class _ProgramFacilitatorDashboardScreenState
                 color: deepGreen.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(
-                icon,
-                color: deepGreen,
-                size: 24,
-              ),
+              child: Icon(icon, color: deepGreen, size: 24),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,10 +197,7 @@ class _ProgramFacilitatorDashboardScreenState
                 const SizedBox(height: 5),
                 Text(
                   description,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey.shade600,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
               ],
             ),
@@ -240,20 +227,14 @@ class _ProgramFacilitatorDashboardScreenState
             const Text(
               'Programme records are not available yet.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: deepGreen,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w600, color: deepGreen),
             ),
             const SizedBox(height: 5),
             Text(
               'Available programmes will appear here when '
               'the programme records API is connected.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
             ),
           ],
         ),
@@ -262,7 +243,8 @@ class _ProgramFacilitatorDashboardScreenState
 
     return Column(
       children: programmes.map((programme) {
-        final name = programme['name']?.toString() ??
+        final name =
+            programme['name']?.toString() ??
             programme['programmeName']?.toString() ??
             'Unnamed Programme';
 
@@ -296,10 +278,7 @@ class _ProgramFacilitatorDashboardScreenState
                   color: deepGreen.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(
-                  Icons.menu_book_outlined,
-                  color: deepGreen,
-                ),
+                child: const Icon(Icons.menu_book_outlined, color: deepGreen),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -365,10 +344,7 @@ class _ProgramFacilitatorDashboardScreenState
         elevation: 0,
         title: const Text(
           'Program Facilitator',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
         actions: [
           IconButton(
@@ -406,11 +382,7 @@ class _ProgramFacilitatorDashboardScreenState
                     const CircleAvatar(
                       radius: 25,
                       backgroundColor: Colors.white,
-                      child: Icon(
-                        Icons.person,
-                        color: deepGreen,
-                        size: 28,
-                      ),
+                      child: Icon(Icons.person, color: deepGreen, size: 28),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -457,9 +429,7 @@ class _ProgramFacilitatorDashboardScreenState
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(30),
-                    child: CircularProgressIndicator(
-                      color: deepGreen,
-                    ),
+                    child: CircularProgressIndicator(color: deepGreen),
                   ),
                 )
               else if (errorMessage != null)
@@ -472,11 +442,7 @@ class _ProgramFacilitatorDashboardScreenState
                   ),
                   child: Column(
                     children: [
-                      const Icon(
-                        Icons.error_outline,
-                        color: maroon,
-                        size: 30,
-                      ),
+                      const Icon(Icons.error_outline, color: maroon, size: 30),
                       const SizedBox(height: 8),
                       Text(errorMessage!),
                       const SizedBox(height: 8),
@@ -494,7 +460,7 @@ class _ProgramFacilitatorDashboardScreenState
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: 1.25,
+                  childAspectRatio: 0.85,
                   children: [
                     buildStatCard(
                       title: 'Total Programmes',
@@ -563,14 +529,16 @@ class _ProgramFacilitatorDashboardScreenState
                     title: 'Manage Participation',
                     description: 'Manage inmates enrolled in programmes',
                     icon: Icons.groups_outlined,
-                    onTap: widget.onManageParticipation ??
+                    onTap:
+                        widget.onManageParticipation ??
                         () => _openRehabilitation(),
                   ),
                   buildQuickAction(
                     title: 'Record Attendance',
                     description: 'Record attendance for programme sessions',
                     icon: Icons.fact_check_outlined,
-                    onTap: widget.onRecordAttendance ??
+                    onTap:
+                        widget.onRecordAttendance ??
                         () => _openRehabilitation(initialTab: 1),
                   ),
                 ],

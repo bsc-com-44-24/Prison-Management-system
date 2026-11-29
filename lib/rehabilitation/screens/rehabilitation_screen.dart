@@ -7,11 +7,7 @@ class RehabilitationScreen extends StatefulWidget {
   final Map<String, Object?>? user;
   final int initialTab;
 
-  const RehabilitationScreen({
-    super.key,
-    this.user,
-    this.initialTab = 0,
-  });
+  const RehabilitationScreen({super.key, this.user, this.initialTab = 0});
 
   @override
   State<RehabilitationScreen> createState() => _RehabilitationScreenState();
@@ -27,7 +23,6 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
   List<Map<String, dynamic>> _programmes = [];
   List<Map<String, dynamic>> _enrollments = [];
   List<Map<String, dynamic>> _attendance = [];
-  List<Map<String, dynamic>> _inmates = [];
 
   bool get _readOnly {
     final role = widget.user?['role']?.toString().toLowerCase().trim();
@@ -52,14 +47,12 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
         ProgramFacilitatorApiService.getPrograms(),
         ProgramFacilitatorApiService.getEnrollments(),
         ProgramFacilitatorApiService.getAttendance(),
-        ApiClient.instance.getAllPages('/inmates'),
       ]);
       if (!mounted) return;
       setState(() {
         _programmes = results[0];
         _enrollments = results[1];
         _attendance = results[2];
-        _inmates = results[3];
         _isLoading = false;
       });
     } on ApiException catch (error) {
@@ -76,13 +69,6 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
     final month = date.month.toString().padLeft(2, '0');
     final day = date.day.toString().padLeft(2, '0');
     return '$year-$month-$day';
-  }
-
-  String _inmateName(Map<String, dynamic> inmate) {
-    final first = inmate['firstName']?.toString() ?? '';
-    final last = inmate['lastName']?.toString() ?? '';
-    final fullName = '$first $last'.trim();
-    return fullName.isEmpty ? (inmate['id']?.toString() ?? 'Inmate') : fullName;
   }
 
   Future<void> _showCreateProgrammeDialog() async {
@@ -146,9 +132,9 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
                       } on ApiException catch (error) {
                         if (!dialogContext.mounted) return;
                         setDialogState(() => saving = false);
-                        ScaffoldMessenger.of(dialogContext).showSnackBar(
-                          SnackBar(content: Text(error.message)),
-                        );
+                        ScaffoldMessenger.of(
+                          dialogContext,
+                        ).showSnackBar(SnackBar(content: Text(error.message)));
                       }
                     },
               child: Text(saving ? 'Saving...' : 'Create'),
@@ -163,44 +149,33 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
     schedule.dispose();
   }
 
-  Future<void> _showEnrollmentDialog(
-    Map<String, dynamic> programme,
-  ) async {
+  Future<void> _showEnrollmentDialog(Map<String, dynamic> programme) async {
     final programId = programme['id']?.toString();
     if (programId == null || programId.isEmpty) return;
-    String? inmateId;
+    final inmateIdController = TextEditingController();
 
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text('Enroll in ${programme['name'] ?? 'Programme'}'),
-          content: _inmates.isEmpty
-              ? const Text('No inmate records are available.')
-              : DropdownButtonFormField<String>(
-                  initialValue: inmateId,
-                  decoration: const InputDecoration(labelText: 'Inmate'),
-                  items: _inmates.map((inmate) {
-                    final id = inmate['id']?.toString() ?? '';
-                    return DropdownMenuItem(
-                      value: id,
-                      child: Text(_inmateName(inmate)),
-                    );
-                  }).toList(),
-                  onChanged: (value) => setDialogState(() => inmateId = value),
-                ),
+          content: TextField(
+            controller: inmateIdController,
+            decoration: const InputDecoration(labelText: 'Inmate ID'),
+            onChanged: (_) => setDialogState(() {}),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: inmateId == null
+              onPressed: inmateIdController.text.trim().isEmpty
                   ? null
                   : () async {
                       try {
                         await ProgramFacilitatorApiService.createEnrollment(
-                          inmateId: inmateId!,
+                          inmateId: inmateIdController.text.trim(),
                           programId: programId,
                           enrollmentDate: _date(DateTime.now()),
                         );
@@ -209,9 +184,9 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
                         await _load();
                       } on ApiException catch (error) {
                         if (!dialogContext.mounted) return;
-                        ScaffoldMessenger.of(dialogContext).showSnackBar(
-                          SnackBar(content: Text(error.message)),
-                        );
+                        ScaffoldMessenger.of(
+                          dialogContext,
+                        ).showSnackBar(SnackBar(content: Text(error.message)));
                       }
                     },
               child: const Text('Confirm Enrollment'),
@@ -220,6 +195,7 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
         ),
       ),
     );
+    inmateIdController.dispose();
   }
 
   Future<void> _showAttendanceDialog() async {
@@ -237,8 +213,9 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
     String remarks = '';
     final statusController = TextEditingController();
     final remarksController = TextEditingController();
-    final sessionDateController =
-        TextEditingController(text: _date(DateTime.now()));
+    final sessionDateController = TextEditingController(
+      text: _date(DateTime.now()),
+    );
 
     await showDialog<void>(
       context: context,
@@ -280,9 +257,8 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
                         context: dialogContext,
                         firstDate: DateTime(2000),
                         lastDate: DateTime(2100),
-                        initialDate: DateTime.tryParse(
-                              sessionDateController.text,
-                            ) ??
+                        initialDate:
+                            DateTime.tryParse(sessionDateController.text) ??
                             DateTime.now(),
                       );
                       if (selectedDate != null) {
@@ -386,11 +362,13 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
               '${programme['schedule'] == null ? '' : ' • ${programme['schedule']}'}',
             ),
             isThreeLine: true,
-            trailing: _readOnly ? null : IconButton(
-              tooltip: 'Enroll inmate',
-              onPressed: () => _showEnrollmentDialog(programme),
-              icon: const Icon(Icons.person_add_alt_1, color: maroon),
-            ),
+            trailing: _readOnly
+                ? null
+                : IconButton(
+                    tooltip: 'Enroll inmate',
+                    onPressed: () => _showEnrollmentDialog(programme),
+                    icon: const Icon(Icons.person_add_alt_1, color: maroon),
+                  ),
           ),
         );
       },
@@ -480,25 +458,25 @@ class _RehabilitationScreenState extends State<RehabilitationScreen> {
                     child: CircularProgressIndicator(color: deepGreen),
                   )
                 : _error != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(_error!, textAlign: TextAlign.center),
-                              const SizedBox(height: 12),
-                              ElevatedButton(
-                                onPressed: _load,
-                                child: const Text('Retry'),
-                              ),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_error!, textAlign: TextAlign.center),
+                          const SizedBox(height: 12),
+                          ElevatedButton(
+                            onPressed: _load,
+                            child: const Text('Retry'),
                           ),
-                        ),
-                      )
-                    : _selectedTab == 0
-                        ? _buildProgrammeList()
-                        : _buildAttendanceList(),
+                        ],
+                      ),
+                    ),
+                  )
+                : _selectedTab == 0
+                ? _buildProgrammeList()
+                : _buildAttendanceList(),
           ),
         ],
       ),

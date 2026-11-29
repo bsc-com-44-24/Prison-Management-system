@@ -67,48 +67,58 @@ class PrisonApp extends StatelessWidget {
 Route<dynamic>? _generateAuthenticatedRoute(RouteSettings settings) {
   final user = AuthService.currentUser;
   final role = RoleDashboardFactory.normalizeRole(user?['role']);
-  final isAdmin = role == 'super admin' ||
+  final isAdmin =
+      role == 'super admin' ||
       role == 'admin' ||
       role == 'system admin' ||
       role == 'system administrator';
 
   if (settings.name == '/home') {
     if (user == null) {
-      return MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(),
-      );
-    }
-    if (role == 'prison officer') {
-      return MaterialPageRoute<void>(
-        builder: (_) => const _RetiredRoleScreen(),
-      );
+      return MaterialPageRoute<void>(builder: (_) => const LoginScreen());
     }
     return MaterialPageRoute<void>(
-      builder: (_) => RoleDashboardFactory.build(
-        Map<String, Object?>.from(user),
-      ),
+      builder: (_) =>
+          RoleDashboardFactory.build(Map<String, Object?>.from(user)),
     );
   }
 
   final requiredRoles = switch (settings.name) {
     '/manage-users' || '/manage-prisons' => <String>{'__admin__'},
-    '/commissioner-transfers' || '/commissioner-notifications' => {
-        'commissioner',
-        'prison commissioner'
-      },
+    '/commissioner-transfers' ||
+    '/commissioner-notifications' => {'commissioner', 'prison commissioner'},
     '/transfer-request' => {'records officer', 'record officer'},
     '/profile' => {
-        'commissioner',
-        'prison commissioner',
-        'records officer',
-        'record officer',
-        'duty officer',
-        'program facilitator',
-      },
-    '/inmates' => {'records officer', 'record officer', 'commissioner', 'prison commissioner'},
-    '/visitors' => {'records officer', 'record officer', 'commissioner', 'prison commissioner'},
-    '/tracking' => {'records officer', 'record officer', 'commissioner', 'prison commissioner'},
-    '/rehabilitation' => {'program facilitator', 'commissioner', 'prison commissioner'},
+      'commissioner',
+      'prison commissioner',
+      'records officer',
+      'record officer',
+      'duty officer',
+      'program facilitator',
+    },
+    '/inmates' => {
+      'records officer',
+      'record officer',
+      'commissioner',
+      'prison commissioner',
+    },
+    '/visitors' => {
+      'records officer',
+      'record officer',
+      'commissioner',
+      'prison commissioner',
+    },
+    '/tracking' => {
+      'records officer',
+      'record officer',
+      'commissioner',
+      'prison commissioner',
+    },
+    '/rehabilitation' => {
+      'program facilitator',
+      'commissioner',
+      'prison commissioner',
+    },
     '/releases' => {
       'records officer',
       'record officer',
@@ -129,17 +139,14 @@ Route<dynamic>? _generateAuthenticatedRoute(RouteSettings settings) {
   if (requiredRoles == null) return null;
 
   if (user == null) {
-    return MaterialPageRoute<void>(
-      builder: (_) => const LoginScreen(),
-    );
+    return MaterialPageRoute<void>(builder: (_) => const LoginScreen());
   }
 
-  if (!isAdmin &&
-      !(requiredRoles.contains(role) ||
-          (requiredRoles.contains('__admin__') && isAdmin))) {
-    return MaterialPageRoute<void>(
-      builder: (_) => const _AccessDeniedScreen(),
-    );
+  final hasAccess = isAdmin
+      ? requiredRoles.contains('__admin__')
+      : requiredRoles.contains(role);
+  if (!hasAccess) {
+    return MaterialPageRoute<void>(builder: (_) => const _AccessDeniedScreen());
   }
 
   return MaterialPageRoute<void>(
@@ -152,9 +159,7 @@ Route<dynamic>? _generateAuthenticatedRoute(RouteSettings settings) {
         case '/commissioner-transfers':
           return Scaffold(
             appBar: AppBar(title: const Text('Pending Commissioner Transfers')),
-            body: const Center(
-              child: Text('No pending transfers available.'),
-            ),
+            body: const Center(child: Text('No pending transfers available.')),
           );
         case '/commissioner-notifications':
           return Scaffold(
@@ -165,6 +170,8 @@ Route<dynamic>? _generateAuthenticatedRoute(RouteSettings settings) {
           );
         case '/profile':
           return ProfileSettingsScreen(user: user);
+        case '/transfer-request':
+          return const TransferRequestScreen();
         case '/inmates':
           return InmateListScreen(currentUserRole: role);
         case '/visitors':
@@ -174,9 +181,7 @@ Route<dynamic>? _generateAuthenticatedRoute(RouteSettings settings) {
         case '/tracking':
           return const ApiTrackingScreen();
         case '/rehabilitation':
-          return RehabilitationScreen(
-            user: Map<String, Object?>.from(user),
-          );
+          return RehabilitationScreen(user: Map<String, Object?>.from(user));
         case '/releases':
           return const ApiReleaseScreen();
         case '/staff':
@@ -209,5 +214,3 @@ class _AccessDeniedScreen extends StatelessWidget {
     );
   }
 }
-}
-

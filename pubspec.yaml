@@ -36,8 +36,9 @@ flutter:
   assets:
     - assets/images/loggg.jpg
 dev_dependencies:
-  flutter_test: any
-    - assets/images/logo2.png
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
    
   # To add assets to your application, add an assets section, like this:
   # assets:

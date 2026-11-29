@@ -7,8 +7,14 @@ class AuthService {
   /// Returns null when there is no valid saved session.
   Future<Map<String, dynamic>?> restoreSession() async {
     final api = ApiClient.instance;
-    await api.restoreSession();
-    if (!api.hasSession) return null;
+    try {
+      await api.restoreSession();
+      if (!api.hasSession) return null;
+    } catch (_) {
+      await api.clearSession();
+      currentUser = null;
+      return null;
+    }
 
     try {
       final profileResponse = _asJsonMap(
@@ -57,10 +63,7 @@ class AuthService {
   }) async {
     await ApiClient.instance.post(
       '/auth/password/reset',
-      body: {
-        'code': code.trim(),
-        'newPassword': newPassword,
-      },
+      body: {'code': code.trim(), 'newPassword': newPassword},
     );
   }
 
@@ -74,10 +77,7 @@ class AuthService {
     final loginResponse = _asJsonMap(
       await api.post(
         '/auth/login',
-        body: {
-          'usernameOrEmail': emailOrUsername.trim(),
-          'password': password,
-        },
+        body: {'usernameOrEmail': emailOrUsername.trim(), 'password': password},
       ),
       'Login response',
     );

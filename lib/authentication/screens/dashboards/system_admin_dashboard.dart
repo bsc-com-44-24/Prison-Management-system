@@ -9,10 +9,7 @@ import '../../../services/admin_service.dart';
 class DashboardScreen extends StatefulWidget {
   final Map<String, Object?> user;
 
-  const DashboardScreen({
-    super.key,
-    required this.user,
-  });
+  const DashboardScreen({super.key, required this.user});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -31,10 +28,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _isLoadingStats = true;
   String? _statsError;
 
-  String get _fullName => (widget.user['full_name'] ??
-          widget.user['fullName'] ??
-          'System Administrator')
-      .toString();
+  String get _fullName =>
+      (widget.user['full_name'] ??
+              widget.user['fullName'] ??
+              'System Administrator')
+          .toString();
 
   String get _email => (widget.user['email'] ?? '').toString();
 
@@ -86,44 +84,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       case 'Manage Users':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => const ManageUsersScreen(),
-          ),
+          MaterialPageRoute(builder: (context) => const ManageUsersScreen()),
         );
         break;
 
       case 'Manage Prisons':
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => const ManagePrisonsScreen(),
-          ),
+          MaterialPageRoute(builder: (context) => const ManagePrisonsScreen()),
         );
-        break;
-
-      case 'Inmates':
-        Navigator.pushNamed(context, '/inmates');
-        break;
-      case 'Visitors':
-        Navigator.pushNamed(context, '/visitors');
-        break;
-      case 'Tracking':
-        Navigator.pushNamed(context, '/tracking');
-        break;
-      case 'Rehabilitation':
-        Navigator.pushNamed(context, '/rehabilitation');
-        break;
-      case 'Duty Roster':
-        Navigator.pushNamed(context, '/staff');
-        break;
-      case 'Release Management':
-        Navigator.pushNamed(context, '/releases');
-        break;
-      case 'Transfers':
-        Navigator.pushNamed(context, '/commissioner-transfers');
-        break;
-      case 'Notifications':
-        Navigator.pushNamed(context, '/commissioner-notifications');
         break;
     }
   }
@@ -133,9 +102,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
       (route) => false,
     );
   }
@@ -144,9 +111,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
         return Padding(
@@ -157,11 +122,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const CircleAvatar(
                 radius: 35,
                 backgroundColor: deepGreen,
-                child: Icon(
-                  Icons.person,
-                  color: Colors.white,
-                  size: 40,
-                ),
+                child: Icon(Icons.person, color: Colors.white, size: 40),
               ),
               const SizedBox(height: 12),
               Text(
@@ -172,19 +133,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
-                _email,
-                style: const TextStyle(
-                  color: Colors.grey,
-                ),
-              ),
+              Text(_email, style: const TextStyle(color: Colors.grey)),
               const SizedBox(height: 5),
               const Text(
                 'System Administrator',
-                style: TextStyle(
-                  color: deepGreen,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: deepGreen, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 22),
               SizedBox(
@@ -193,9 +146,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: maroonButton,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 13,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
                   ),
                   onPressed: () {
                     Navigator.pop(sheetContext);
@@ -235,21 +186,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Widget _buildDrawerItem(
-    IconData icon,
-    String title,
-  ) {
+  Widget _buildDrawerItem(IconData icon, String title) {
     return ListTile(
-      leading: Icon(
-        icon,
-        color: Colors.white,
-      ),
+      leading: Icon(icon, color: Colors.white),
       title: Text(
         title,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 14,
-        ),
+        style: const TextStyle(color: Colors.white, fontSize: 14),
       ),
       onTap: () => _handleDrawerTap(title),
     );
@@ -290,11 +232,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
               ),
-              Icon(
-                icon,
-                color: deepGreen,
-                size: 23,
-              ),
+              Icon(icon, color: deepGreen, size: 23),
             ],
           ),
           if (_isLoadingStats)
@@ -352,11 +290,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: deepGreen.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                icon,
-                color: deepGreen,
-                size: 25,
-              ),
+              child: Icon(icon, color: deepGreen, size: 25),
             ),
             const SizedBox(height: 13),
             Text(
@@ -395,10 +329,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   onPressed: () {
                     _scaffoldKey.currentState?.openDrawer();
                   },
-                  icon: const Icon(
-                    Icons.menu,
-                    color: Colors.white,
-                  ),
+                  icon: const Icon(Icons.menu, color: Colors.white),
                 ),
                 const Expanded(
                   child: Text(
@@ -422,10 +353,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 IconButton(
                   onPressed: _showProfile,
-                  icon: const Icon(
-                    Icons.person_outline,
-                    color: Colors.white,
-                  ),
+                  icon: const Icon(Icons.person_outline, color: Colors.white),
                 ),
               ],
             ),
@@ -459,18 +387,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       const SizedBox(height: 4),
                       const Text(
                         'System Administrator',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                       const SizedBox(height: 3),
                       const Text(
                         'National System Overview',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
                       ),
                     ],
                   ),
@@ -522,10 +444,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 5),
           const Text(
             'Manage the national prison system',
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.black54,
-            ),
+            style: TextStyle(fontSize: 12, color: Colors.black54),
           ),
           const SizedBox(height: 18),
           GridView.count(
@@ -546,46 +465,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 title: 'Manage Prisons',
                 description: 'Register and manage prisons across Malawi.',
               ),
-              _buildQuickAction(
-                icon: Icons.groups_outlined,
-                title: 'Inmates',
-                description: 'View and manage inmate records.',
-              ),
-              _buildQuickAction(
-                icon: Icons.people_outline,
-                title: 'Visitors',
-                description: 'Record and review visits.',
-              ),
-              _buildQuickAction(
-                icon: Icons.location_on_outlined,
-                title: 'Tracking',
-                description: 'Review inmate prison and cell locations.',
-              ),
-              _buildQuickAction(
-                icon: Icons.menu_book_outlined,
-                title: 'Rehabilitation',
-                description: 'Manage programmes and attendance.',
-              ),
-              _buildQuickAction(
-                icon: Icons.calendar_month_outlined,
-                title: 'Duty Roster',
-                description: 'Assign and publish staff shifts.',
-              ),
-              _buildQuickAction(
-                icon: Icons.assignment_outlined,
-                title: 'Release Management',
-                description: 'Review release processing.',
-              ),
-              _buildQuickAction(
-                icon: Icons.swap_horiz,
-                title: 'Transfers',
-                description: 'Review and decide transfer requests.',
-              ),
-              _buildQuickAction(
-                icon: Icons.notifications_outlined,
-                title: 'Notifications',
-                description: 'Review system notifications.',
-              ),
             ],
           ),
         ],
@@ -604,9 +483,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           padding: EdgeInsets.zero,
           children: [
             DrawerHeader(
-              decoration: const BoxDecoration(
-                color: deepGreen,
-              ),
+              decoration: const BoxDecoration(color: deepGreen),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -615,7 +492,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     'assets/images/loggg.jpg',
                     height: 48,
                     width: 48,
-                    errorBuilder: (_, __, ___) {
+                    errorBuilder: (_, _, _) {
                       return const Icon(
                         Icons.security,
                         color: Colors.white,
@@ -635,38 +512,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 4),
                   Text(
                     _fullName,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),
             ),
-            _buildDrawerItem(
-              Icons.dashboard_outlined,
-              'Dashboard',
-            ),
-            _buildDrawerItem(
-              Icons.manage_accounts_outlined,
-              'Manage Users',
-            ),
-            _buildDrawerItem(
-              Icons.account_balance_outlined,
-              'Manage Prisons',
-            ),
-            _buildDrawerItem(
-              Icons.person_outline,
-              'Profile & Settings',
-            ),
-            const Divider(
-              color: Colors.white24,
-              height: 25,
-            ),
-            _buildDrawerItem(
-              Icons.logout,
-              'Sign Out',
-            ),
+            _buildDrawerItem(Icons.dashboard_outlined, 'Dashboard'),
+            _buildDrawerItem(Icons.manage_accounts_outlined, 'Manage Users'),
+            _buildDrawerItem(Icons.account_balance_outlined, 'Manage Prisons'),
+            _buildDrawerItem(Icons.person_outline, 'Profile & Settings'),
+            const Divider(color: Colors.white24, height: 25),
+            _buildDrawerItem(Icons.logout, 'Sign Out'),
           ],
         ),
       ),

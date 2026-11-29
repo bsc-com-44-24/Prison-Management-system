@@ -710,6 +710,20 @@ class _UserFormDialogState extends State<_UserFormDialog> {
 
   bool get isEditing => widget.user != null;
 
+  // These roles are not assigned to an individual prison.
+  bool get requiresPrison {
+    final normalizedRole = selectedRole
+        ?.trim()
+        .toUpperCase()
+        .replaceAll(' ', '_');
+
+    return ![
+      'SUPER_ADMIN',
+      'COMMISSIONER',
+      'TRANSFER_OFFICER',
+    ].contains(normalizedRole);
+  }
+
   static String _generateTemporaryPassword() {
     const characters =
         'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#\$%&*';
@@ -891,41 +905,54 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                       );
                     }).toList(),
                     onChanged: (value) {
-                      setState(() => selectedRole = value);
+                      setState(() {
+                        selectedRole = value;
+                        if (!requiresPrison) {
+                          selectedPrison = null;
+                        }
+                      });
                     },
                     validator: (value) =>
                         value == null ? 'Please select a role' : null,
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 13),
-                  child: DropdownButtonFormField<String>(
-                    initialValue: selectedPrison,
-                    decoration: fieldDecoration(
-                      'Select Prison',
-                      Icons.account_balance_outlined,
-                    ),
-                    items: [
-                      ...widget.availablePrisons.map((prison) {
-                        final id = prison['id']?.toString() ?? '';
-                        return DropdownMenuItem(
-                          value: id,
-                          child: Text(prison['name']?.toString() ?? id),
-                        );
-                      }),
-                    ],
-                    onChanged: widget.availablePrisons.isEmpty
-                        ? null
-                        : (value) {
-                            setState(() => selectedPrison = value);
-                          },
-                    hint: Text(
-                      widget.availablePrisons.isEmpty
-                          ? 'No prisons available'
-                          : 'Select Prison',
+                if (requiresPrison)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 13),
+                    child: DropdownButtonFormField<String>(
+                      initialValue: selectedPrison,
+                      decoration: fieldDecoration(
+                        'Select Prison',
+                        Icons.account_balance_outlined,
+                      ),
+                      items: [
+                        ...widget.availablePrisons.map((prison) {
+                          final id = prison['id']?.toString() ?? '';
+                          return DropdownMenuItem(
+                            value: id,
+                            child: Text(prison['name']?.toString() ?? id),
+                          );
+                        }),
+                      ],
+                      onChanged: widget.availablePrisons.isEmpty
+                          ? null
+                          : (value) {
+                              setState(() => selectedPrison = value);
+                            },
+                      hint: Text(
+                        widget.availablePrisons.isEmpty
+                            ? 'No prisons available'
+                            : 'Select Prison',
+                      ),
+                      validator: (value) {
+                        if (requiresPrison &&
+                            (value == null || value.isEmpty)) {
+                          return 'Please select a prison';
+                        }
+                        return null;
+                      },
                     ),
                   ),
-                ),
                 if (!isEditing)
                   buildField(
                     label: 'Temporary Password',
@@ -973,7 +1000,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
                                   emailController.text.trim(),
                                   isEditing ? null : passwordController.text,
                                   selectedRole!,
-                                  selectedPrison,
+                                  requiresPrison ? selectedPrison : null,
                                 );
                                 if (mounted) setState(() => isSaving = false);
                               },

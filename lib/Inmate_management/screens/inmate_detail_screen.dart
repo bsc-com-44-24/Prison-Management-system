@@ -157,18 +157,11 @@ class _InmateDetailScreenState extends State<InmateDetailScreen> {
   Widget build(BuildContext context) {
     final bool isActive = _currentInmate.status == 'Active';
     final normalizedRole = widget.currentUserRole.toLowerCase().trim();
-    final bool isRecordOfficer = normalizedRole == 'record officer' ||
-        normalizedRole == 'records officer' ||
-        normalizedRole == 'admin' ||
-        normalizedRole == 'super admin' ||
-        normalizedRole == 'system admin' ||
-        normalizedRole == 'system administrator';
+    final bool isRecordOfficer =
+        normalizedRole == 'record officer' ||
+        normalizedRole == 'records officer';
     final bool isPrisonOfficer =
-        normalizedRole == 'duty officer' ||
-        normalizedRole == 'admin' ||
-        normalizedRole == 'super admin' ||
-        normalizedRole == 'system admin' ||
-        normalizedRole == 'system administrator';
+        normalizedRole == 'duty officer' || isRecordOfficer;
     final bool hasPhotos = _currentInmate.photos.isNotEmpty;
 
     return Scaffold(
@@ -445,10 +438,7 @@ class _InmateDetailScreenState extends State<InmateDetailScreen> {
                   icon: const Icon(Icons.exit_to_app),
                   label: const Text(
                     'Complete Discharge',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

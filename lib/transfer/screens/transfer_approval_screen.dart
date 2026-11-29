@@ -1,16 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/transfer_model.dart';
+import '../../../core/api/api_client.dart';
+import '../../../services/transfer_service.dart';
 
 class TransferApprovalScreen extends StatefulWidget {
   final TransferRequestPayload? transferRequest;
 
-  const TransferApprovalScreen({Key? key, this.transferRequest}) : super(key: key);
+  const TransferApprovalScreen({super.key, this.transferRequest});
 
   @override
-  _TransferApprovalScreenState createState() => _TransferApprovalScreenState();
+  State<TransferApprovalScreen> createState() => _TransferApprovalScreenState();
 }
 
 class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
+  final TransferApiService _transferApi = TransferApiService();
+  bool _isUpdating = false;
+
   @override
   Widget build(BuildContext context) {
     final request = widget.transferRequest;
@@ -49,7 +55,7 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
+                          color: Colors.grey.withValues(alpha: 0.1),
                           blurRadius: 6,
                           offset: const Offset(0, 3),
                         ),
@@ -60,7 +66,10 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
                       children: [
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                           decoration: const BoxDecoration(
                             color: Color(0xFF7A1F2D),
                             borderRadius: BorderRadius.only(
@@ -70,7 +79,11 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
                           ),
                           child: Row(
                             children: const [
-                              Icon(Icons.description, color: Colors.white, size: 20),
+                              Icon(
+                                Icons.description,
+                                color: Colors.white,
+                                size: 20,
+                              ),
                               SizedBox(width: 8),
                               Text(
                                 'Transfer Request Details',
@@ -87,25 +100,41 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
                           padding: const EdgeInsets.all(16.0),
                           child: Column(
                             children: [
-                              _buildDetailRow('Inmate Name:', request.inmateName),
+                              _buildDetailRow(
+                                'Inmate Name:',
+                                request.inmateName,
+                              ),
                               const Divider(height: 16),
                               _buildDetailRow('Inmate ID:', request.inmateId),
                               const Divider(height: 16),
-                              _buildDetailRow('Current Prison:', request.sourcePrisonName),
+                              _buildDetailRow(
+                                'Current Prison:',
+                                request.sourcePrisonName,
+                              ),
                               const Divider(height: 16),
-                              _buildDetailRow('Destination Prison:', request.destinationPrisonName),
+                              _buildDetailRow(
+                                'Destination Prison:',
+                                request.destinationPrisonName,
+                              ),
                               const Divider(height: 16),
                               _buildDetailRow('Reason:', request.reason),
                               const Divider(height: 16),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   const Text(
                                     'Status:',
-                                    style: TextStyle(color: Colors.grey, fontSize: 14),
+                                    style: TextStyle(
+                                      color: Colors.grey,
+                                      fontSize: 14,
+                                    ),
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 4,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.amber.shade100,
                                       borderRadius: BorderRadius.circular(12),
@@ -142,7 +171,11 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
                       children: [
                         Row(
                           children: const [
-                            Icon(Icons.info, color: Color(0xFF1B2E20), size: 20),
+                            Icon(
+                              Icons.info,
+                              color: Color(0xFF1B2E20),
+                              size: 20,
+                            ),
                             SizedBox(width: 8),
                             Text(
                               'Destination Capacity',
@@ -155,17 +188,30 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text('${request.destinationPrisonName} Capacity: --', style: const TextStyle(fontSize: 13)),
+                        Text(
+                          '${request.destinationPrisonName} Capacity: --',
+                          style: const TextStyle(fontSize: 13),
+                        ),
                         const SizedBox(height: 4),
-                        const Text('Current Inmates: --', style: TextStyle(fontSize: 13)),
+                        const Text(
+                          'Current Inmates: --',
+                          style: TextStyle(fontSize: 13),
+                        ),
                         const SizedBox(height: 8),
                         Row(
                           children: const [
-                            Icon(Icons.check_box, color: Colors.green, size: 18),
+                            Icon(
+                              Icons.check_box,
+                              color: Colors.green,
+                              size: 18,
+                            ),
                             SizedBox(width: 6),
                             Text(
                               'Destination capacity checked',
-                              style: TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
+                              ),
                             ),
                           ],
                         ),
@@ -186,9 +232,16 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          onPressed: _approveTransfer,
-                          icon: const Icon(Icons.check, color: Colors.white, size: 18),
-                          label: const Text('Approve', style: TextStyle(color: Colors.white)),
+                          onPressed: _isUpdating ? null : _approveTransfer,
+                          icon: const Icon(
+                            Icons.check,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'Approve',
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -201,9 +254,16 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          onPressed: _rejectTransfer,
-                          icon: const Icon(Icons.close, color: Colors.white, size: 18),
-                          label: const Text('Reject', style: TextStyle(color: Colors.white)),
+                          onPressed: _isUpdating ? null : _rejectTransfer,
+                          icon: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'Reject',
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                       ),
                     ],
@@ -230,19 +290,40 @@ class _TransferApprovalScreenState extends State<TransferApprovalScreen> {
     );
   }
 
-  void _approveTransfer() {
-    // TODO: Connect to backend API endpoint to approve transfer
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Transfer request approved successfully!')),
-    );
-    Navigator.pop(context);
-  }
+  Future<void> _approveTransfer() => _updateTransferStatus('APPROVED');
 
-  void _rejectTransfer() {
-    // TODO: Connect to backend API endpoint to reject transfer
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Transfer request rejected.')),
-    );
-    Navigator.pop(context);
+  Future<void> _rejectTransfer() => _updateTransferStatus('REJECTED');
+
+  Future<void> _updateTransferStatus(String status) async {
+    final request = widget.transferRequest;
+    final id = request?.id;
+    if (request == null || id == null || id.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This transfer has no API identifier.')),
+      );
+      return;
+    }
+
+    setState(() => _isUpdating = true);
+    try {
+      await _transferApi.changeTransferStatus(id, status: status);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            status == 'APPROVED'
+                ? 'Transfer request approved successfully!'
+                : 'Transfer request rejected.',
+          ),
+        ),
+      );
+      Navigator.pop(context);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) setState(() => _isUpdating = false);
+    }
   }
 }

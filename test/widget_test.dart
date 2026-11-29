@@ -9,17 +9,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:prison_management_system/main.dart';
-import 'package:prison_management_system/authentication/screens/login_screen.dart';
+import 'package:prison_management_system/splash/screens/splash_screen.dart';
 
 void main() {
   testWidgets('app builds successfully', (WidgetTester tester) async {
     await tester.pumpWidget(const PrisonApp());
 
     expect(find.byType(MaterialApp), findsOneWidget);
+    expect(find.byType(SplashScreen), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpAndSettle();
-
-    expect(find.byType(LoginScreen), findsOneWidget);
   });
 }

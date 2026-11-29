@@ -17,15 +17,23 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _restoreSession() async {
-    final result = await Future.wait<Object?>([
-      AuthService().restoreSession(),
-      Future<void>.delayed(const Duration(milliseconds: 900)),
-    ]);
+    Map<String, dynamic>? restoredUser;
+    try {
+      final result = await Future.wait<Object?>([
+        AuthService().restoreSession(),
+        Future<void>.delayed(const Duration(milliseconds: 900)),
+      ]);
+      restoredUser = result.first is Map<String, dynamic>
+          ? result.first as Map<String, dynamic>
+          : null;
+    } catch (_) {
+      restoredUser = null;
+    }
     if (!mounted) return;
 
     Navigator.pushReplacementNamed(
       context,
-      result.first is Map<String, dynamic> ? '/home' : '/login',
+      restoredUser != null ? '/home' : '/login',
     );
   }
 
@@ -40,10 +48,12 @@ class _SplashScreenState extends State<SplashScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                'assets/images/logo2.png',
+                'assets/images/loggg.jpg',
                 width: 180,
                 height: 180,
                 fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) =>
+                    const Icon(Icons.security, size: 180, color: Colors.white),
               ),
               const SizedBox(height: 36),
               const Text(

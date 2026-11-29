@@ -20,9 +20,9 @@ class VisitorApiService {
     String? itemsBrought,
   }) async {
     await ApiClient.instance.post(
-      '/visits/family-friends',
+      '/visits',
       body: {
-        'visitorFullName': visitorFullName,
+        'visitorName': visitorFullName,
         'inmateId': inmateId,
         'visitDate': visitDate,
         'startTime': startTime,
